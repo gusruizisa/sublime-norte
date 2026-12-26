@@ -1,0 +1,203 @@
+/* Hallmark · v2.0.0 · theme: custom "Cartel del cerro" (afiche serigrafiado del Aconquija, elegido por el dueño) · genre: editorial · signature: la taza 3D parada en el cerro con el nombre que escribe el visitante */
+/* critique: cuatro planos de tinta plana + sol coral; esquinas rectas; Archivo ancha en mayúsculas solo para títulos; nada se mueve con el scroll salvo el recorrido 3D */
+@import "tailwindcss";
+
+/* ───────── Tokens de marca (ver DESIGN.md) ───────── */
+@theme {
+  /* Las tintas del afiche: de atrás hacia adelante */
+  --color-papel: #eef0ec; /* el papel: la luz del afiche y el fondo de la web */
+  --color-blanco: #fcfdfb;
+  --color-cielo: #a9c8c4;
+  --color-ladera: #6f9a8c;
+  --color-monte: #3d6658;
+  --color-selva: #1f3a33;
+  --color-tinta: #14211e; /* noche: texto y barra de leyenda */
+  --color-tinta-suave: #4b5a55;
+  --color-sol: #e8505b; /* el único acento: sol, aguja del logo, área de impresión */
+  --color-sol-oscuro: #b8323d; /* coral para texto chico sobre papel */
+  --color-linea: #cbd3cf;
+  --color-niebla: #dfe6e3; /* fondo de las fotos de producto */
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+
+  /* Esquinas de imprenta: casi rectas */
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
+  --radius-3xl: 6px;
+}
+
+:root {
+  --curva: cubic-bezier(0.16, 1, 0.3, 1);
+  --curva-pop: cubic-bezier(0.22, 1, 0.36, 1);
+  --ancho-max: 76rem;
+}
+
+html {
+  background: var(--color-papel);
+  color: var(--color-tinta);
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: clip;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection { background: var(--color-sol); color: var(--color-tinta); }
+input, textarea, select { caret-color: var(--color-sol-oscuro); }
+
+/* Títulos: la leyenda del afiche. Archivo ancha, mayúsculas, un solo peso. */
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 1;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  hyphens: manual;
+  min-width: 0;
+}
+h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 108%;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Números de precio y medidas: anchos y firmes */
+.cifra { font-family: var(--font-display); font-weight: 700; font-stretch: 112%; font-variant-numeric: tabular-nums; }
+
+a { text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+:focus-visible {
+  outline: 3px solid var(--color-sol);
+  outline-offset: 2px;
+  transition: none;
+}
+
+@layer components {
+/* ───────── Botones: rectángulos de tinta plana ───────── */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-stretch: 106%;
+  transition: transform 0.15s var(--curva), background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+.boton:active { transform: translateY(1px) scale(0.985); }
+.boton:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.boton-tinta { background: var(--color-tinta); color: var(--color-papel); }
+.boton-tinta:hover { background: var(--color-selva); }
+.boton-sol { background: var(--color-sol); color: var(--color-tinta); }
+.boton-sol:hover { background: var(--color-tinta); color: var(--color-papel); }
+.boton-papel { background: var(--color-papel); color: var(--color-tinta); }
+.boton-papel:hover { background: var(--color-sol); }
+.boton-linea { border: 1.5px solid currentColor; }
+.boton-linea:hover { background: var(--color-tinta); color: var(--color-papel); border-color: var(--color-tinta); }
+
+/* Tarjetas de producto: se levantan apenas y la foto se acerca */
+.levanta { transition: transform 0.3s var(--curva), border-color 0.2s; }
+.levanta img { transition: transform 0.5s var(--curva); }
+@media (hover: hover) {
+  .levanta:hover { transform: translateY(-2px); }
+  .levanta:hover img { transform: scale(1.025); }
+}
+
+}
+
+/* Preguntas frecuentes: la respuesta baja suave */
+@keyframes abrir { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+details[open] > :not(summary) { animation: abrir 0.3s ease-out; }
+
+/* ───────── El afiche: los planos del cerro se imprimen uno por uno, una sola vez ───────── */
+@keyframes pasada {
+  from { transform: translateY(var(--sube, 24px)); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes salir-sol {
+  from { transform: translateY(40px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes entrar { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+@media (scripting: enabled) {
+  .plano { animation: pasada 0.9s var(--curva) both; animation-delay: calc(var(--i, 0) * 120ms + 80ms); }
+  .sol-sale { animation: salir-sol 1.4s var(--curva) 0.6s both; }
+  .entrada { animation: entrar 0.8s var(--curva) both; animation-delay: calc(var(--i, 0) * 90ms + 200ms); }
+}
+
+/* Logo "Capas de tinta": cada pasada se imprime en su color (C, M, Y, K),
+   se funden en tinta y la aguja cae. */
+@keyframes imprimir-capa {
+  from { stroke-dashoffset: 140; stroke: var(--c); }
+  60% { stroke-dashoffset: 0; stroke: var(--c); }
+  to { stroke-dashoffset: 0; stroke: currentColor; }
+}
+@keyframes caer-aguja-pop {
+  0% { opacity: 0; transform: translateY(-14px) rotate(-25deg); }
+  70% { opacity: 1; transform: translateY(1.5px) rotate(4deg); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes capa-loop {
+  0% { stroke-dashoffset: 140; stroke: var(--c); }
+  45%, 70% { stroke-dashoffset: 0; stroke: var(--c); }
+  100% { stroke-dashoffset: -140; stroke: var(--c); }
+}
+.logo-capas { overflow: visible; }
+.logo-capas g path {
+  stroke-dasharray: 140;
+  animation: imprimir-capa 1.5s var(--curva) both;
+  animation-delay: calc(var(--i) * 0.22s + 0.1s);
+}
+.logo-capas .logo-aguja { transform-box: fill-box; transform-origin: 50% 100%; animation: caer-aguja-pop 0.7s var(--curva) 1.45s both; }
+.logo-cargando g path { animation: capa-loop 2.4s var(--curva) infinite; animation-delay: calc(var(--i) * 0.18s); }
+.logo-cargando .logo-aguja { animation: none; }
+@media (hover: hover) {
+  .logo-aguja { transition: translate 0.3s var(--curva); }
+  .logo-vivo:hover .logo-aguja { translate: 0 -2px; }
+}
+
+/* Contador del carrito: rebota cuando cambia */
+@keyframes pop { from { transform: scale(0.4); } to { transform: none; } }
+.pop { animation: pop 0.45s var(--curva-pop); }
+
+/* Precio que rueda (PrecioRodante.tsx) */
+@media (scripting: enabled) {
+  .digito-rueda { animation: digito-rueda 0.42s var(--curva) both; }
+}
+@keyframes digito-rueda { from { transform: translateY(70%); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Tacita con vapor (TazaVapor.tsx) */
+@keyframes vapor { 0% { opacity: 0; transform: translateY(8px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-16px); } }
+.taza-vapor g path { transform-box: fill-box; animation: vapor 2.4s ease-out infinite; }
+.taza-vapor g path:nth-child(2) { animation-delay: 0.5s; }
+.taza-vapor g path:nth-child(3) { animation-delay: 1s; }
+
+/* Aparición al hacer scroll (Revelar.tsx): solo para bloques sueltos, nunca tarjeta por tarjeta */
+/* El estado oculto solo existe cuando Revelar.tsx ya marcó el bloque (.esperando): sin JS se ve todo */
+.js .al-ver.esperando { opacity: 0; transform: translateY(14px); }
+.al-ver.visto { opacity: 1; transform: none; transition: opacity 0.7s var(--curva), transform 0.7s var(--curva); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .al-ver { opacity: 1 !important; transform: none !important; }
+  .levanta:hover, .levanta:hover img { transform: none; }
+}
